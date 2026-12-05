@@ -369,7 +369,8 @@ FILE* CReunionConfig::open(const char* fname)
 ipv4_error CReunionConfig::ipv4_parse(const char* stringaddr, ipv4_t *result)
 {
 	bool at_least_one_symbol = false;
-	uint8_t  symbol, string_index = 0, result_index = 0;
+	uint8_t  symbol, result_index = 0;
+	uint32_t string_index = 0;
 	uint16_t data = 0;
 	uint32_t string_length = Q_strlen(stringaddr);
 
