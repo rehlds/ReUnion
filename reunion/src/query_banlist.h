@@ -26,4 +26,5 @@ private:
 	bool contains(uint32_t ip) const;
 
 	std::map<uint32_t, ban_t> m_bans;
+	uint32_t m_firstEnd = UINT32_MAX;	// no ban ends before this time: removeExpired skips the walk
 };

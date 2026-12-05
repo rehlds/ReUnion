@@ -3,6 +3,9 @@
 void CQueryBanlist::add(uint32_t ip, uint32_t time, int pps)
 {
 	uint32_t end = (uint32_t)g_ServerInfo->getRealTime() + time * 60;
+	if (end < m_firstEnd)
+		m_firstEnd = end;
+
 	auto it = m_bans.find(ntohl(ip));
 	if (it == m_bans.end()) {
 		m_bans[ntohl(ip)] = { end, pps };
@@ -47,11 +50,18 @@ bool CQueryBanlist::contains(uint32_t ip) const
 
 void CQueryBanlist::removeExpired(uint32_t realtime)
 {
+	if (realtime <= m_firstEnd)
+		return;
+
+	m_firstEnd = UINT32_MAX;
 	for (auto it = m_bans.begin(); it != m_bans.end(); ) {
-		if (it->second.end < realtime)
+		if (it->second.end < realtime) {
 			it = m_bans.erase(it);
-		else
-			++it;
+			continue;
+		}
+		if (it->second.end < m_firstEnd)
+			m_firstEnd = it->second.end;
+		++it;
 	}
 }
 
