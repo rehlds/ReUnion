@@ -348,12 +348,17 @@ client_auth_kind COldRevEmuAuthorizer::authorize(authdata_t* authdata)
 		return CA_UNKNOWN;
 	}
 
-	uint32_t* ticket = (uint32_t *)authdata->authTicket;
-	if (uint16_t(ticket[0]) != 0xFFFF || uint16_t(ticket[2]) != 0) {
+	// 0xFFFF, 2 bytes, the volume id (4 bytes), 0x0000
+	uint16_t marker, tail;
+	uint32_t rawVolumeId;
+	memcpy(&marker, authdata->authTicket, sizeof(marker));
+	memcpy(&rawVolumeId, authdata->authTicket + 4, sizeof(rawVolumeId));
+	memcpy(&tail, authdata->authTicket + 8, sizeof(tail));
+	if (marker != 0xFFFF || tail != 0) {
 		return CA_UNKNOWN;
 	}
 
-	uint32_t volumeId = ticket[1] & 0x7FFFFFFF;
+	uint32_t volumeId = rawVolumeId & 0x7FFFFFFF;
 	LCPrintf(false, "OldRevEmu VolumeID: %u\n", volumeId);
 
 	authdata->idtype = AUTH_IDTYPE_LOCAL;
