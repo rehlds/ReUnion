@@ -200,7 +200,7 @@ bool CReunionConfig::parseCfgSection(const char* section, bool (CReunionConfig::
 
 			(this->*pfnCallback)(l.param, l.value, l.cline);
 		}
-		else if (!Q_stricmp(section, l.param)) {
+		else if (l.param && !Q_stricmp(section, l.param)) { // an end-of-section line has no param
 			foundSection = true;
 		}
 	}
